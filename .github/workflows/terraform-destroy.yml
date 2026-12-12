@@ -1,0 +1,102 @@
+﻿name: Terraform Destroy
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_destroy:
+        description: "Confirm destruction of Project 03 AWS infrastructure"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  destroy-plan:
+    if: ${{ inputs.confirm_destroy }}
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::633800810522:role/GitHubActionsTerraformRole
+          aws-region: ap-south-1
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.1
+
+      - name: Terraform Init
+        run: terraform init -input=false
+
+      - name: Terraform Validate
+        run: terraform validate
+
+      - name: Terraform Destroy Plan
+        run: terraform plan -destroy -input=false -out=tfplan
+
+      - name: Display Destroy Plan
+        run: terraform show -no-color tfplan
+
+      - name: Upload Destroy Plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: terraform-destroy-plan
+          path: tfplan
+          retention-days: 1
+
+  destroy-apply:
+    needs: destroy-plan
+    runs-on: ubuntu-latest
+    environment: production
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::633800810522:role/GitHubActionsTerraformRole
+          aws-region: ap-south-1
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.1
+
+      - name: Terraform Init
+        run: terraform init -input=false
+
+      - name: Download Approved Destroy Plan
+        uses: actions/download-artifact@v4
+        with:
+          name: terraform-destroy-plan
+          path: .
+
+      - name: Apply Approved Destroy Plan
+        run: terraform apply -input=false -auto-approve tfplan
+
+      - name: Verify Terraform State Is Empty
+        run: |
+          terraform state list > remaining-resources.txt
+          if [ -s remaining-resources.txt ]; then
+            cat remaining-resources.txt
+            echo "::error::Terraform resources still remain in state."
+            exit 1
+          fi
+          echo "Success: No managed Terraform resources remain."
