@@ -32,6 +32,37 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Diagnose GitHub OIDC claims
+        run: |
+          node <<'NODE'
+          const url = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          url.searchParams.set("audience", "sts.amazonaws.com");
+
+          fetch(url, {
+            headers: {
+              Authorization: `Bearer ${process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}`
+            }
+          })
+          .then(async response => {
+            if (!response.ok) {
+              throw new Error(`OIDC token request failed: ${response.status}`);
+            }
+
+            const result = await response.json();
+            const payload = JSON.parse(
+              Buffer.from(result.value.split(".")[1], "base64url").toString()
+            );
+
+            console.log("OIDC issuer:", payload.iss);
+            console.log("OIDC audience:", JSON.stringify(payload.aud));
+            console.log("OIDC subject:", payload.sub);
+          })
+          .catch(error => {
+            console.error(error.message);
+            process.exit(1);
+          });
+          NODE
+
       - name: Configure AWS credentials using OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
