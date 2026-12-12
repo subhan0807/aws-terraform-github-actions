@@ -1,4 +1,4 @@
-﻿{
+{
     "Version":  "2012-10-17",
     "Statement":  [
                       {
@@ -47,20 +47,10 @@
                           "Action":  [
                                          "s3:CreateBucket",
                                          "s3:DeleteBucket",
-                                         "s3:GetAccelerateConfiguration",
-                                         "s3:GetBucket*",
-                                         "s3:GetBucketAcl",
-                                         "s3:GetBucketCORS",
-                                         "s3:GetBucketLocation",
-                                         "s3:GetBucketPolicy",
-                                         "s3:GetBucketPublicAccessBlock",
-                                         "s3:GetBucketTagging",
-                                         "s3:GetBucketVersioning",
-                                         "s3:GetBucketWebsite",
-                                         "s3:GetEncryptionConfiguration",
+                                         "s3:Get*",
                                          "s3:ListBucket",
                                          "s3:ListBucketVersions",
-                                         "s3:PutBucketEncryption",
+                                         "s3:PutEncryptionConfiguration",
                                          "s3:PutBucketPublicAccessBlock",
                                          "s3:PutBucketTagging",
                                          "s3:PutBucketVersioning"
@@ -116,7 +106,10 @@
                                          "iam:PutRolePolicy",
                                          "iam:GetRolePolicy",
                                          "iam:DeleteRolePolicy",
-                                         "iam:PutRolePermissionsBoundary"
+                                         "iam:PutRolePermissionsBoundary",
+                                         "iam:ListRolePolicies",
+                                         "iam:ListAttachedRolePolicies",
+                                         "iam:ListRoleTags"
                                      ],
                           "Resource":  "arn:aws:iam::633800810522:role/project03-ec2-*"
                       },
@@ -130,7 +123,8 @@
                                          "iam:AddRoleToInstanceProfile",
                                          "iam:RemoveRoleFromInstanceProfile",
                                          "iam:TagInstanceProfile",
-                                         "iam:UntagInstanceProfile"
+                                         "iam:UntagInstanceProfile",
+                                         "iam:ListInstanceProfileTags"
                                      ],
                           "Resource":  "arn:aws:iam::633800810522:instance-profile/project03-ec2-*"
                       },
