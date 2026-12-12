@@ -184,3 +184,5 @@ OIDC trust policy updated for GitHub repository identity.
 - Updated GitHub Actions IAM permissions with iam:ListRolePolicies.
 
 - Updated Terraform IAM role and instance profile read permissions.
+
+- Cleared unnecessary taint from existing EC2 IAM role to preserve AWS resources.
