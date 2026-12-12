@@ -176,3 +176,5 @@ Terraform configuration and local validation have been completed. GitHub Actions
 ## Author
 
 Subhan Aasi
+
+OIDC trust policy updated for GitHub repository identity.
